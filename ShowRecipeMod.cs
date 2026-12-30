@@ -223,6 +223,13 @@ public class ShowRecipeMod : IMod
             Swap = ["MineButton"], Center = true,
         },
 
+        // (a locked recipe is selected by the game itself, and the mill would run it: Start stays disabled)
+        ["GrainMillView"] = new()
+        {
+            Item = "GrainMill.SelectedRecipe", Needs = ["GrainMill.SelectedRecipe.Recipe.Requirements"],
+            Name = "ProductLabel", Block = ["StartButton"],
+        },
+
         // The tooltip of a seed.
         ["FarmingSelectedRecipeView"] = new()
         {
@@ -281,6 +288,11 @@ public class ShowRecipeMod : IMod
         else if (s_rules.TryGetValue(node.GetType().Name, out Rule? rule))
         {
             _nodes.Add(node);
+            if (node.GetType().Name is "GrainMillView" && !_states.GetOrCreateValue(node).Hooked)
+            {
+                _states.GetOrCreateValue(node).Hooked = true;
+                node.TreeExiting += () => Try(node, () => LeaveMill(node));
+            }
             Try(node, () => { if (Path(node, rule.Item) != null && !Needs(control, rule).All(Met)) Block(control, rule); });
         }
     }
@@ -308,7 +320,11 @@ public class ShowRecipeMod : IMod
             Try(node, () =>
             {
                 if (node is CraftingRecipeButton recipe) ShowRecipe(recipe);
-                else if (s_rules.TryGetValue(node.GetType().Name, out Rule? rule)) ShowView((Control)node, rule);
+                else if (s_rules.TryGetValue(node.GetType().Name, out Rule? rule))
+                {
+                    if (node.GetType().Name is "GrainMillView") RememberMill(node);
+                    ShowView((Control)node, rule);
+                }
                 else if (node is PanelButtonContainer tab) ShowTab(tab);
                 else if (node is Control) ShowCatch(node);
                 else ShowSwimming(node);
@@ -354,13 +370,13 @@ public class ShowRecipeMod : IMod
             state.Handled = true;
             button.Pressed += () => Try(button, () =>
             {
-                if (Get<IActiveCraftingRecipe>(button, "Recipe") is { } recipe && _states.GetOrCreateValue(button).Locked)
+                if (Get<IActiveCraftingRecipe>(button, "Recipe") is { } recipe && _states.GetOrCreateValue(button).Locked && !InMill(button))
                     Open(button, recipe, "SelectedRecipe");
             });
         }
         state.Locked = true;
-        // (the Grain Mill has no such place, and would start whatever is selected: its locked recipes stay disabled)
-        state.Selectable ??= FindPlace(button, active, "SelectedRecipe") != null;
+        // (the Grain Mill has no such place: the game selects the recipe itself, and the mod disables its Start)
+        state.Selectable ??= InMill(button) || FindPlace(button, active, "SelectedRecipe") != null;
         if (button.Disabled == state.Selectable.Value) button.Disabled = !state.Selectable.Value;
         Show(box, true);
         Show(Get<Control>(button, "RecipeMedia"), true);
@@ -458,6 +474,36 @@ public class ShowRecipeMod : IMod
         {
             if (state.Skill is { } pressed) Reopen(pressed, saved, state.Opens);
         }));
+    }
+
+    static bool InMill(Node button)
+    {
+        for (Node? node = button.GetParent(); node != null; node = node.GetParent())
+            if (node.GetType().Name is "GrainMillView") return true;
+        return false;
+    }
+
+    /// <summary>The last unlocked recipe that was selected in the Grain Mill.</summary>
+    void RememberMill(Node view)
+    {
+        if (Value(view, "GrainMill") is not { } mill) return;
+        object? selected = Value(mill, "SelectedRecipe");
+        if (selected != null && !Met(Path(selected, "Recipe.Requirements") as ConditionGroup)) return;
+        if (!_places.TryGetValue(mill, out Place? place)) _places.Add(mill, place = new Place());
+        place.Last = selected;
+    }
+
+    /// <summary>
+    /// When the Grain Mill closes on a locked recipe, the last unlocked one is selected again, so the save does not
+    /// keep the locked one: the game would start it without the mod. This goes through the game's own SelectRecipe,
+    /// which refuses while the mill has products of another recipe to collect.
+    /// </summary>
+    void LeaveMill(Node view)
+    {
+        if (Value(view, "GrainMill") is not { } mill || Value(mill, "SelectedRecipe") is not { } selected) return;
+        if (Met(Path(selected, "Recipe.Requirements") as ConditionGroup)) return;
+        object? last = _places.TryGetValue(mill, out Place? place) ? place.Last : null;
+        (mill.GetType().GetMethod("SelectRecipe") ?? throw new MissingMethodException(mill.GetType().Name, "SelectRecipe")).Invoke(mill, [last]);
     }
 
     /// <summary>To the game the last unlocked location never closed, so it does nothing when it is opened again.</summary>

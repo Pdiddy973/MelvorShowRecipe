@@ -26,7 +26,7 @@ To uninstall, delete `mods\ShowRecipe`.
 - **Locked recipes**, animals, courses, constellations, fishing spots, trees and rocks look like unlocked ones, with what they need in the game's own requirement text: red for what is missing (gray if you turned that on in the accessibility settings), green for what you already have. When you meet the requirements, they get the game's normal look.
 - **Locked tabs and locations**, such as Ironsteel Gear, Super Combat Potions and the Farmer's Market, show their name and open. Locked Farming tabs show what they need but stay closed: the game would let you buy and plant their plots.
 - **Quest recipes** show only while their quest is active, as in the game.
-- **The Grain Mill** shows its locked recipes, but you cannot select them: the mill would run whatever is selected.
+- **The Grain Mill** shows its locked recipes, and you can select them to see what they make. Start stays disabled while a locked recipe is selected, and your last unlocked recipe is selected again when you leave the page.
 - **Animals you have not caught yet** stay black, as in the game.
 
 The buttons that start something locked stay disabled or hidden. Most skills also check the requirements themselves before they start. Fishing and the bonfire do not, and Agility does not check a course's location, so there the button is what stops you.
