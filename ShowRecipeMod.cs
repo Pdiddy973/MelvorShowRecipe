@@ -31,6 +31,8 @@ public class ShowRecipeMod : IMod
         public bool Locked;
         public bool Handled;
         public bool Hooked;
+        public object? Skill;
+        public object? Opens;
         public bool? Selectable;
         public Container? Box;
         public Container? OwnBox;
@@ -88,6 +90,8 @@ public class ShowRecipeMod : IMod
     {
         public object? Last;
         public object? Shown;
+        /// <summary>The page that shows it. The game makes a new one each time you go to the skill.</summary>
+        public Node? Page;
     }
 
     static readonly Dictionary<string, Rule> s_rules = new()
@@ -292,9 +296,15 @@ public class ShowRecipeMod : IMod
     {
         if (GameAccess.IsComputingOffline) return;
         _nodes.RemoveWhere(n => !GodotObject.IsInstanceValid(n) || !n.IsInsideTree());
-        foreach (Node node in _nodes.ToArray())
+        Node[] nodes = _nodes.ToArray();
+        // (first, because a view that unlocks reads the open location again)
+        var failed = new HashSet<Node>();
+        foreach (Node node in nodes)
+            if (s_rules.TryGetValue(node.GetType().Name, out Rule? rule) && rule.Place is { } saved && !Try(node, () => KeepUnlocked((Control)node, saved)))
+                failed.Add(node);
+        foreach (Node node in nodes)
         {
-            if (!GodotObject.IsInstanceValid(node)) continue;
+            if (!GodotObject.IsInstanceValid(node) || failed.Contains(node)) continue;
             Try(node, () =>
             {
                 if (node is CraftingRecipeButton recipe) ShowRecipe(recipe);
@@ -306,10 +316,18 @@ public class ShowRecipeMod : IMod
         }
     }
 
-    void Try(Node node, Action action)
+    bool Try(Node node, Action action)
     {
-        try { action(); }
-        catch (Exception e) { Once($"{node.GetType().Name} could not be changed: {(e as TargetInvocationException)?.InnerException?.Message ?? e.Message}"); }
+        try
+        {
+            action();
+            return true;
+        }
+        catch (Exception e)
+        {
+            Once($"{node.GetType().Name} could not be changed: {(e as TargetInvocationException)?.InnerException?.Message ?? e.Message}");
+            return false;
+        }
     }
 
     /// <summary>A recipe: its name, picture and inputs as if it was unlocked, with what it still needs below them.</summary>
@@ -399,7 +417,7 @@ public class ShowRecipeMod : IMod
     /// Keeps a locked location out of the save: the page goes on showing it, but the skill gets the last unlocked one
     /// back. This runs in every frame before the game's timers, so also before it saves by itself.
     /// </summary>
-    void KeepUnlocked(Control view, SavedPlace saved, State state)
+    void KeepUnlocked(Control view, SavedPlace saved)
     {
         if (Skill(view, saved.Skill) is not { } skill) return;
         bool Free(object? location) => location == null || Met(Path(location, saved.Data + ".Requirements") as ConditionGroup);
@@ -409,23 +427,36 @@ public class ShowRecipeMod : IMod
             if (saved.Active is { } active)
                 skill.GetType().GetEvent("CurrentActionSelected")!.AddEventHandler(skill, new EventHandler((_, _) => Try(view, () => Reopen(skill, saved, Path(skill, active)))));
         }
+        Node? page = view;
+        while (page != null && !page.GetType().Name.EndsWith("ActionView")) page = page.GetParent();
         object? open = Value(skill, saved.Property);
-        if (Free(open))
+        if (!Free(open))
         {
-            if (open != place.Last) place.Shown = null;
-            place.Last = open;
+            place.Shown = open;
+            place.Page = page;
+            SetQuietly(skill, saved.Property, Free(place.Last) ? place.Last : null);
         }
         else
         {
-            place.Shown = open;
-            SetQuietly(skill, saved.Property, Free(place.Last) ? place.Last : null);
+            if (open != place.Last || (page != null && page != place.Page)) place.Shown = null;
+            else if (place.Shown is { } shown && Free(shown))
+            {
+                // (it unlocked while the page shows it)
+                SetQuietly(skill, saved.Property, open = shown);
+                place.Shown = null;
+            }
+            place.Last = open;
         }
 
+        State state = _states.GetOrCreateValue(view);
+        // (the game empties a spot's button when it is pressed, so these are kept for then)
+        state.Skill = skill;
+        state.Opens = Path(view, saved.Opens);
         if (state.Hooked) return;
         state.Hooked = true;
         OnPressed(s_rules[view.GetType().Name].Open is [{ Length: > 0 } button] ? Get<Control>(view, button) : view, () => Try(view, () =>
         {
-            if (Skill(view, saved.Skill) is { } skill) Reopen(skill, saved, Path(view, saved.Opens));
+            if (state.Skill is { } pressed) Reopen(pressed, saved, state.Opens);
         }));
     }
 
@@ -473,7 +504,6 @@ public class ShowRecipeMod : IMod
     void ShowView(Control view, Rule rule)
     {
         State state = _states.GetOrCreateValue(view);
-        if (rule.Place != null) KeepUnlocked(view, rule.Place, state);
         ConditionGroup?[] needs = Path(view, rule.Item) == null ? [] : Needs(view, rule);
         if (needs.All(Met))
         {
