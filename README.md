@@ -2,6 +2,8 @@
 
 A mod for Melvor Idle 2 that shows every recipe, also the ones you cannot make yet. The game only says "Smithing Level 20" for a locked recipe. With this mod you see its name, picture, inputs and XP, with what it still needs in red. Click it to see all its details, as for any other recipe.
 
+![Show Recipe: locked Smithing recipes with the level they need in red, the full details of a locked Stone Mallet, and a locked Sapphire Vein in Mining](docs/nexus-main.png)
+
 ![Smithing with Show Recipe: a locked Stone Mallet is selected, with its inputs and outputs, the level it needs in red and a disabled Create button](docs/locked-recipes.png)
 
 ![Mining with Show Recipe: locked rocks with their name, picture and rewards, and the level they need in red](docs/mining.png)
