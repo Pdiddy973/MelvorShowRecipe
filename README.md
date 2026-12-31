@@ -1,24 +1,44 @@
 # Show Recipe
 
-A mod for Melvor Idle 2 that shows every recipe, also the ones you cannot make yet. The game only says "Smithing Level 20" for a locked recipe. With this mod you see its name, picture, inputs and XP, with what it still needs in red. Click it to see all its details, as for any other recipe.
-
 ![Show Recipe: locked Smithing recipes with the level they need in red, the full details of a locked Stone Mallet, and a locked Sapphire Vein in Mining](docs/nexus-main.png)
+
+Shows every recipe in Melvor Idle 2, also the ones you cannot make yet. The game only says "Smithing Level 20" for a locked recipe. With this mod you see its name, picture, inputs and XP, with what it still needs in red.
+
+## Features
+
+- Click a locked recipe to see all its details.
+- Most locked tabs and locations show their name and can be opened. Locked Farming tabs stay closed.
+- Works in Smithing, Crafting, Fletching, Runecrafting, Beastcrafting, Cooking, Herblore, Firemaking, Hunting, Astrology, Thieving, Agility, Fishing, Woodcutting and Mining, and for the seed tooltips and Grain Mill in Farming.
 
 ![Smithing with Show Recipe: a locked Stone Mallet is selected, with its inputs and outputs, the level it needs in red and a disabled Create button](docs/locked-recipes.png)
 
 ![Mining with Show Recipe: locked rocks with their name, picture and rewards, and the level they need in red](docs/mining.png)
 
-Works in Smithing, Crafting, Fletching, Runecrafting, Beastcrafting, Cooking, Herblore, Firemaking, Hunting, Astrology, Thieving, Agility, Fishing, Woodcutting and Mining, and for the seed tooltips and the Grain Mill in Farming. You still cannot make or start anything that is locked.
+## Notes
 
-Requires [Melvor Mod Loader](https://github.com/falorfrozen-cmd/MelvorModLoader) (tested with 0.3.2).
+- You still cannot make or start anything that is locked.
+- Quest recipes only show while their quest is active.
 
 ## Install
 
-1. Install Melvor Mod Loader.
+1. Install [Melvor Mod Loader](https://github.com/falorfrozen-cmd/MelvorModLoader) (tested with 0.3.2).
 2. Download `ShowRecipe-<version>.zip` from [Releases](https://github.com/Pdiddy973/MelvorShowRecipe/releases) or [Nexus Mods](https://www.nexusmods.com/melvoridle2/mods/151).
 3. Extract it into the game folder (Steam > right-click Melvor Idle 2 > Manage > Browse local files). The mod ends up in `mods\ShowRecipe\ShowRecipe.dll`.
+4. Start the game.
 
 To uninstall, delete `mods\ShowRecipe`.
+
+## Links
+
+- [Nexus Mods](https://www.nexusmods.com/melvoridle2/mods/151)
+- [Releases](https://github.com/Pdiddy973/MelvorShowRecipe/releases)
+- [Report a problem](https://github.com/Pdiddy973/MelvorShowRecipe/issues)
+
+## Changelog
+
+See [CHANGELOG.md](CHANGELOG.md).
+
+## More
 
 <details>
 <summary>How it works</summary>
@@ -68,9 +88,9 @@ The mod reads a few private parts of the game's recipe lists. If a game update r
 
 </details>
 
-## Made with Claude
+## Credits
 
-This mod was written with the help of Claude, Anthropic's AI assistant.
+Made with the help of Claude, Anthropic's AI assistant. Built on Melvor Mod Loader by falorfrozen.
 
 ## License
 
