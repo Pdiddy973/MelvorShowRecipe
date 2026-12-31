@@ -15,7 +15,7 @@ Requires [Melvor Mod Loader](https://github.com/falorfrozen-cmd/MelvorModLoader)
 ## Install
 
 1. Install Melvor Mod Loader.
-2. Download `ShowRecipe-<version>.zip` from [Releases](https://github.com/Pdiddy973/MelvorShowRecipe/releases).
+2. Download `ShowRecipe-<version>.zip` from [Releases](https://github.com/Pdiddy973/MelvorShowRecipe/releases) or [Nexus Mods](https://www.nexusmods.com/melvoridle2/mods/151).
 3. Extract it into the game folder (Steam > right-click Melvor Idle 2 > Manage > Browse local files). The mod ends up in `mods\ShowRecipe\ShowRecipe.dll`.
 
 To uninstall, delete `mods\ShowRecipe`.
