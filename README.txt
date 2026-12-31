@@ -30,4 +30,5 @@ Melvor Idle 2 0.11.9-alpha and Melvor Mod Loader 0.3.2.
 
 This mod was written with the help of Claude, Anthropic's AI assistant.
 
+Nexus Mods: https://www.nexusmods.com/melvoridle2/mods/151
 Source and license (MIT): https://github.com/Pdiddy973/MelvorShowRecipe
